@@ -1,0 +1,1765 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Y 브랜드 웹사이트 UI/UX 개선 제안서</title>
+<style>
+  :root {
+    --bg: #FFFFFF;
+    --panel: #F6F5FD;
+    --accent: #7B5EF8;
+    --accent-light: #EDE9FF;
+    --accent2: #5B8DEF;
+    --accent2-light: #E8F0FD;
+    --warn: #E8404A;
+    --warn-light: #FDECEA;
+    --text: #111111;
+    --text2: #444444;
+    --gray: #888888;
+    --border: #E5E3F0;
+    --nav-bg: #FAFAFA;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif;
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── 네비게이션 바 */
+  .nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 32px;
+    background: var(--nav-bg);
+    border-bottom: 1px solid var(--border);
+    z-index: 100;
+    flex-shrink: 0;
+  }
+  .nav-brand {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+  .nav-controls {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .nav-btn {
+    background: #fff;
+    border: 1.5px solid var(--border);
+    color: var(--text2);
+    padding: 6px 18px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    font-family: inherit;
+    transition: all 0.2s;
+  }
+  .nav-btn:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .nav-btn:disabled { opacity: 0.3; cursor: default; }
+  .nav-progress {
+    font-size: 12px;
+    color: var(--gray);
+    min-width: 60px;
+    text-align: center;
+  }
+
+  /* ── 슬라이드 도트 */
+  .slide-dots {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--border);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .dot.active { background: var(--accent); width: 20px; border-radius: 3px; }
+
+  /* ── 슬라이드 컨테이너 */
+  .slides-wrapper {
+    flex: 1;
+    overflow: hidden;
+    position: relative;
+  }
+  .slides-track {
+    display: flex;
+    height: 100%;
+    transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .slide {
+    min-width: 100%;
+    height: 100%;
+    padding: 40px 60px 32px;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+    background: var(--bg);
+  }
+
+  /* ── 슬라이드 공통 요소 */
+  .accent-bar-top {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 4px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+  }
+  .slide-title {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--text);
+    margin-bottom: 4px;
+    letter-spacing: -0.3px;
+  }
+  .slide-sub {
+    font-size: 11px;
+    color: var(--gray);
+    margin-bottom: 28px;
+  }
+
+  /* ── 카드 */
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    box-shadow: 0 2px 12px rgba(123,94,248,0.06);
+    overflow: hidden;
+    position: relative;
+  }
+  .card-accent-left {
+    position: absolute;
+    left: 0; top: 0;
+    width: 4px; height: 100%;
+    border-radius: 10px 0 0 10px;
+  }
+
+  /* ── 칩 */
+  .chip {
+    display: inline-block;
+    padding: 3px 12px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+
+  /* ──────────────────────────────────────
+     SLIDE 1 : 표지
+  ────────────────────────────────────── */
+  #slide-1 {
+    justify-content: center;
+    background: linear-gradient(135deg, #fff 60%, #F0ECFF 100%);
+  }
+  .cover-accent-left {
+    position: absolute;
+    left: 0; top: 0;
+    width: 6px; height: 100%;
+    background: var(--accent);
+  }
+  .cover-accent-bottom {
+    position: absolute;
+    bottom: 0; left: 0;
+    width: 100%; height: 4px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+  }
+  .cover-eyebrow {
+    font-size: 11px;
+    color: var(--gray);
+    letter-spacing: 5px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  .cover-title {
+    font-size: 52px;
+    font-weight: 900;
+    line-height: 1.1;
+    margin-bottom: 16px;
+    letter-spacing: -1px;
+    color: var(--text);
+  }
+  .cover-desc {
+    font-size: 17px;
+    color: var(--accent);
+    margin-bottom: 32px;
+    font-weight: 500;
+  }
+  .cover-divider {
+    width: 48px; height: 2px;
+    background: var(--accent);
+    opacity: 0.3;
+    margin-bottom: 16px;
+  }
+  .cover-team {
+    font-size: 12px;
+    color: var(--gray);
+  }
+
+  /* ──────────────────────────────────────
+     SLIDE 2 : 채널별 역할
+  ────────────────────────────────────── */
+  .channel-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    flex: 1;
+    margin-bottom: 16px;
+  }
+  .channel-card {
+    background: #fff;
+    border-radius: 12px;
+    border: 1.5px solid var(--border);
+    padding: 28px 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    position: relative;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 2px 12px rgba(123,94,248,0.05);
+  }
+  .channel-card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(123,94,248,0.12); }
+  .channel-card-top-border {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 3px;
+    border-radius: 12px 12px 0 0;
+  }
+  .channel-icon { font-size: 36px; margin-bottom: 12px; }
+  .channel-name { font-size: 16px; font-weight: 700; margin-bottom: 8px; color: var(--text); }
+  .channel-role { font-size: 13px; font-weight: 600; line-height: 1.5; margin-bottom: 16px; }
+  .channel-divider { width: 100%; height: 1px; background: var(--border); margin-bottom: 12px; }
+  .channel-note { font-size: 11px; color: var(--gray); line-height: 1.6; }
+
+  .channel-connector {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    color: var(--accent);
+    padding: 0 8px;
+  }
+
+  .warning-bar {
+    background: var(--warn-light);
+    border: 1px solid rgba(232,64,74,0.25);
+    border-radius: 8px;
+    padding: 10px 18px;
+    font-size: 11px;
+    color: var(--warn);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* ──────────────────────────────────────
+     SLIDE 3 : 방문 목적 vs 현황
+  ────────────────────────────────────── */
+  .gap-layout {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 0;
+    flex: 1;
+    align-items: stretch;
+    margin-bottom: 16px;
+  }
+  .gap-col {
+    background: #fff;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 24px 28px;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 2px 12px rgba(123,94,248,0.05);
+  }
+  .gap-col-title {
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 20px;
+  }
+  .gap-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--text2);
+  }
+  .gap-item:last-child { border-bottom: none; }
+  .gap-icon { font-size: 12px; font-weight: 700; flex-shrink: 0; margin-top: 1px; }
+  .gap-center {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 24px;
+    font-size: 42px;
+    color: var(--warn);
+    font-weight: 900;
+  }
+  .gap-footer {
+    font-size: 11px;
+    color: var(--gray);
+    font-style: italic;
+    text-align: center;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+
+  /* ──────────────────────────────────────
+     SLIDE 4,5,6 : 문제점
+  ────────────────────────────────────── */
+  .problem-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1;
+  }
+  .problem-row {
+    background: #fff;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 22px 16px 26px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    position: relative;
+    transition: transform 0.15s, box-shadow 0.15s;
+    box-shadow: 0 1px 6px rgba(0,0,0,0.04);
+  }
+  .problem-row:hover { transform: translateX(4px); box-shadow: 0 4px 16px rgba(232,64,74,0.08); }
+  .problem-row-bar {
+    position: absolute;
+    left: 0; top: 0;
+    width: 4px; height: 100%;
+    background: var(--warn);
+    border-radius: 10px 0 0 10px;
+  }
+  .problem-num {
+    font-size: 28px;
+    font-weight: 900;
+    color: var(--warn);
+    opacity: 0.18;
+    flex-shrink: 0;
+    min-width: 40px;
+  }
+  .problem-content { flex: 1; }
+  .problem-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--warn);
+    margin-bottom: 5px;
+  }
+  .problem-body {
+    font-size: 11.5px;
+    color: var(--text2);
+    line-height: 1.6;
+  }
+
+  .improve-box {
+    background: var(--accent-light);
+    border: 1.5px solid rgba(123,94,248,0.25);
+    border-radius: 10px;
+    padding: 14px 22px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 10px;
+  }
+  .improve-label {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 1px;
+    flex-shrink: 0;
+  }
+  .improve-text {
+    font-size: 12px;
+    color: var(--text);
+    line-height: 1.5;
+  }
+
+  /* 문제점 2 : 4개 그리드 */
+  .problem-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    flex: 1;
+    margin-bottom: 12px;
+  }
+  .problem-grid-card {
+    background: #fff;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 20px;
+    position: relative;
+    transition: transform 0.15s, box-shadow 0.15s;
+    box-shadow: 0 1px 6px rgba(0,0,0,0.04);
+  }
+  .problem-grid-card:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(232,64,74,0.08); }
+  .problem-grid-num {
+    font-size: 32px;
+    font-weight: 900;
+    color: var(--warn);
+    opacity: 0.12;
+    position: absolute;
+    right: 16px; top: 12px;
+    line-height: 1;
+  }
+  .problem-grid-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+  .problem-grid-body {
+    font-size: 11px;
+    color: var(--text2);
+    line-height: 1.6;
+  }
+  .problem-grid-bar {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 3px;
+    background: var(--warn);
+    border-radius: 10px 10px 0 0;
+  }
+
+  /* 문제점 3 : 흐름도 */
+  .flow-diagram {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    margin-bottom: 20px;
+    padding: 0 10px;
+  }
+  .flow-step {
+    flex: 1;
+    background: #fff;
+    border-radius: 8px;
+    padding: 16px 12px;
+    text-align: center;
+    font-size: 11.5px;
+    font-weight: 600;
+    line-height: 1.5;
+    border: 1.5px solid;
+    transition: transform 0.15s;
+    box-shadow: 0 1px 6px rgba(0,0,0,0.04);
+  }
+  .flow-step:hover { transform: scale(1.03); }
+  .flow-arrow {
+    font-size: 18px;
+    color: var(--gray);
+    padding: 0 6px;
+    flex-shrink: 0;
+  }
+  .flow-step.blue { border-color: var(--accent2); color: var(--accent2); background: var(--accent2-light); }
+  .flow-step.red  { border-color: var(--warn);    color: var(--warn);    background: var(--warn-light); }
+  .problem-bullets {
+    background: #fff;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 12px;
+    box-shadow: 0 1px 6px rgba(0,0,0,0.04);
+  }
+  .bullet-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--text2);
+  }
+  .bullet-x { color: var(--warn); font-weight: 700; flex-shrink: 0; font-size: 13px; }
+
+  /* ──────────────────────────────────────
+     SLIDE 7 : 요약
+  ────────────────────────────────────── */
+  .summary-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    flex: 1;
+  }
+  .summary-row {
+    display: grid;
+    grid-template-columns: 52px 1fr auto 1fr;
+    gap: 0;
+    align-items: stretch;
+    border-radius: 10px;
+    overflow: hidden;
+    height: 90px;
+    box-shadow: 0 2px 10px rgba(123,94,248,0.07);
+  }
+  .summary-num-box {
+    background: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    font-weight: 900;
+    color: #fff;
+  }
+  .summary-prob-box {
+    background: #fff;
+    border: 1.5px solid var(--border);
+    border-left: none;
+    padding: 12px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .summary-fix-box {
+    background: var(--accent-light);
+    border: 1.5px solid rgba(123,94,248,0.2);
+    padding: 12px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .summary-arrow-box {
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    font-size: 18px;
+    color: var(--accent);
+    background: var(--bg);
+  }
+  .summary-label {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    margin-bottom: 5px;
+    text-transform: uppercase;
+  }
+  .summary-text {
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--text);
+  }
+
+  /* ──────────────────────────────────────
+     섹션 브레이크 슬라이드
+  ────────────────────────────────────── */
+  .section-break {
+    justify-content: center;
+    align-items: flex-start;
+  }
+  .section-break-inner { padding-left: 24px; }
+  .section-part-label {
+    display: inline-block;
+    background: var(--accent);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    padding: 5px 14px;
+    border-radius: 4px;
+    margin-bottom: 24px;
+    text-transform: uppercase;
+  }
+  .section-break-title {
+    font-size: 48px;
+    font-weight: 900;
+    color: var(--text);
+    line-height: 1.1;
+    letter-spacing: -1px;
+    margin-bottom: 16px;
+  }
+  .section-break-sub {
+    font-size: 15px;
+    color: var(--gray);
+    line-height: 1.6;
+    max-width: 480px;
+  }
+  .section-break-deco {
+    position: absolute;
+    right: 60px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 160px;
+    font-weight: 900;
+    color: var(--accent);
+    opacity: 0.05;
+    letter-spacing: -8px;
+    line-height: 1;
+    pointer-events: none;
+  }
+
+  /* ──────────────────────────────────────
+     개선사항 공통
+  ────────────────────────────────────── */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    flex: 1;
+  }
+  .three-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+    flex: 1;
+  }
+  .intent-box {
+    background: var(--accent-light);
+    border: 1.5px solid rgba(123,94,248,0.2);
+    border-radius: 12px;
+    padding: 22px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .intent-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .intent-item {
+    display: flex;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--text2);
+    line-height: 1.6;
+  }
+  .intent-dot {
+    color: var(--accent);
+    font-weight: 700;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  /* 레퍼런스 그리드 */
+  .ref-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .ref-card {
+    background: #fff;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .ref-card:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(123,94,248,0.1); }
+  .ref-num {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--accent);
+    background: var(--accent-light);
+    width: 24px; height: 24px;
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .ref-content { flex: 1; }
+  .ref-brand { font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 3px; }
+  .ref-desc  { font-size: 11px; color: var(--gray); line-height: 1.4; }
+
+  /* 내비게이션 AS-IS → TO-BE */
+  .nav-compare {
+    display: grid;
+    grid-template-columns: 1fr 48px 1fr;
+    gap: 0;
+    flex: 1;
+    align-items: stretch;
+    margin-bottom: 12px;
+  }
+  .nav-col {
+    background: #fff;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .nav-col-title {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1.5px solid var(--border);
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text2);
+  }
+  .nav-item.old { background: #F8F8F8; }
+  .nav-item.new-item { background: var(--accent-light); color: var(--text); }
+  .nav-item.new-item .nav-dot { color: var(--accent); }
+  .nav-dot { color: var(--gray); font-size: 10px; flex-shrink: 0; }
+  .nav-sub {
+    font-size: 10px;
+    color: var(--gray);
+    padding-left: 34px;
+    margin-top: -4px;
+  }
+  .nav-center {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  /* 카테고리 페이지 카드 */
+  .page-card {
+    background: #fff;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 22px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    box-shadow: 0 2px 12px rgba(123,94,248,0.05);
+  }
+  .page-card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-bottom: 12px;
+    border-bottom: 1.5px solid var(--border);
+    margin-bottom: 4px;
+  }
+  .page-card-icon {
+    width: 36px; height: 36px;
+    background: var(--accent-light);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+  .page-card-name { font-size: 16px; font-weight: 700; color: var(--text); }
+  .page-card-tag  { font-size: 10px; color: var(--accent); background: var(--accent-light); padding: 2px 8px; border-radius: 4px; font-weight: 700; }
+  .page-item {
+    display: flex;
+    gap: 8px;
+    font-size: 11.5px;
+    color: var(--text2);
+    line-height: 1.6;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .page-item:last-child { border-bottom: none; }
+  .page-item-dot { color: var(--accent); font-weight: 700; flex-shrink: 0; }
+
+  /* 새로운 콘텐츠 제안 카드 */
+  .proposal-card {
+    background: #fff;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 2px 12px rgba(123,94,248,0.05);
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .proposal-card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(123,94,248,0.1); }
+  .proposal-card-top {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 3px;
+  }
+  .proposal-card-num {
+    font-size: 36px;
+    font-weight: 900;
+    color: var(--accent);
+    opacity: 0.08;
+    position: absolute;
+    right: 14px; top: 8px;
+    line-height: 1;
+  }
+  .proposal-card-emoji { font-size: 26px; margin-bottom: 10px; }
+  .proposal-card-title { font-size: 15px; font-weight: 800; color: var(--text); margin-bottom: 8px; }
+  .proposal-section-title {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin: 10px 0 5px;
+  }
+  .proposal-item {
+    display: flex;
+    gap: 7px;
+    font-size: 11px;
+    color: var(--text2);
+    line-height: 1.6;
+    margin-bottom: 2px;
+  }
+  .proposal-dot { color: var(--accent); flex-shrink: 0; font-weight: 700; }
+
+  /* ── 시안 이미지 플레이스홀더 */
+  .mockup-placeholder {
+    border: 2px dashed var(--border);
+    border-radius: 12px;
+    background: linear-gradient(135deg, #FAFAFA 0%, #F6F5FD 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    color: var(--gray);
+    flex: 1;
+    min-height: 0;
+    transition: border-color 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .mockup-placeholder::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      45deg,
+      transparent,
+      transparent 20px,
+      rgba(123,94,248,0.02) 20px,
+      rgba(123,94,248,0.02) 40px
+    );
+  }
+  .mockup-placeholder:hover { border-color: var(--accent); }
+  .mockup-placeholder-icon { font-size: 28px; opacity: 0.35; }
+  .mockup-placeholder-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--accent);
+    opacity: 0.5;
+    letter-spacing: 0.5px;
+  }
+  .mockup-placeholder-sub {
+    font-size: 10px;
+    color: var(--gray);
+    opacity: 0.6;
+  }
+  .mockup-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    flex: 1;
+    min-height: 0;
+  }
+  .mockup-grid .mockup-placeholder { min-height: 80px; }
+
+  /* 슬라이드 좌우 2단 (콘텐츠 + 시안) */
+  .content-mockup-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    flex: 1;
+    min-height: 0;
+    margin-bottom: 12px;
+  }
+  .content-mockup-layout.wide-content {
+    grid-template-columns: 1.15fr 0.85fr;
+  }
+  .content-col {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 0;
+  }
+  .mockup-col {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 0;
+  }
+  .mockup-col-label {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--gray);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    flex-shrink: 0;
+  }
+
+  /* 기대효과 & 인사이트 */
+  .insight-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    flex: 1;
+    min-height: 0;
+  }
+  .insight-card {
+    background: #fff;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    box-shadow: 0 2px 10px rgba(123,94,248,0.05);
+  }
+  .insight-card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1.5px solid var(--border);
+    margin-bottom: 4px;
+  }
+  .insight-card-icon {
+    font-size: 20px;
+    width: 36px; height: 36px;
+    background: var(--accent-light);
+    border-radius: 8px;
+    display: flex; align-items:center; justify-content:center;
+    flex-shrink: 0;
+  }
+  .insight-card-title {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--text);
+  }
+  .insight-item {
+    display: flex;
+    gap: 8px;
+    font-size: 11.5px;
+    color: var(--text2);
+    line-height: 1.6;
+  }
+  .insight-dot { color: var(--accent); font-weight:700; flex-shrink:0; }
+
+  /* effect badge */
+  .effect-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--accent-light);
+    color: var(--accent);
+    font-size: 10px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-top: 8px;
+    align-self: flex-start;
+  }
+
+  /* ── 키보드 힌트 */
+  .keyboard-hint {
+    position: fixed;
+    bottom: 20px;
+    right: 28px;
+    font-size: 10px;
+    color: rgba(100,100,100,0.35);
+    letter-spacing: 0.5px;
+  }
+
+  /* ── 애니메이션 */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .slide.active > * {
+    animation: fadeUp 0.4s ease both;
+  }
+  .slide.active > *:nth-child(1) { animation-delay: 0.05s; }
+  .slide.active > *:nth-child(2) { animation-delay: 0.10s; }
+  .slide.active > *:nth-child(3) { animation-delay: 0.15s; }
+  .slide.active > *:nth-child(4) { animation-delay: 0.20s; }
+  .slide.active > *:nth-child(5) { animation-delay: 0.25s; }
+  .slide.active > *:nth-child(6) { animation-delay: 0.30s; }
+  .slide.active > *:nth-child(7) { animation-delay: 0.35s; }
+</style>
+</head>
+<body>
+
+<!-- ── 네비게이션 -->
+<nav class="nav">
+  <div class="nav-brand">Y BRAND · UI/UX PROPOSAL</div>
+  <div class="nav-controls">
+    <button class="nav-btn" id="prevBtn" onclick="navigate(-1)">← 이전</button>
+    <span class="nav-progress" id="slideCounter">1 / 7</span>
+    <button class="nav-btn" id="nextBtn" onclick="navigate(1)">다음 →</button>
+  </div>
+  <div class="slide-dots" id="dots"></div>
+</nav>
+
+<!-- ── 슬라이드 -->
+<div class="slides-wrapper">
+<div class="slides-track" id="track">
+
+  <!-- ══ SLIDE 1 : 표지 ══ -->
+  <div class="slide" id="slide-1">
+    <div class="cover-accent-left"></div>
+    <div class="cover-accent-bottom"></div>
+    <div style="padding-left: 24px;">
+      <p class="cover-eyebrow">KT Y 브랜드 디지털 채널 전략팀</p>
+      <h1 class="cover-title">UI/UX<br>개선 제안서</h1>
+      <p class="cover-desc">개선 배경 및 문제점 분석</p>
+      <div class="cover-divider"></div>
+      <p class="cover-team">Y 브랜드 웹사이트</p>
+    </div>
+  </div>
+
+  <!-- ══ SLIDE 2 : 채널별 역할 ══ -->
+  <div class="slide" id="slide-2">
+    <div class="accent-bar-top"></div>
+    <h2 class="slide-title">01 &nbsp; 채널별 역할 정의</h2>
+    <p class="slide-sub">Y 브랜드는 세 채널의 유기적 연계를 통해 사용자 접점을 형성함</p>
+
+    <div class="channel-grid">
+      <div class="channel-card">
+        <div class="channel-card-top-border" style="background: var(--warn);"></div>
+        <div class="channel-icon">📸</div>
+        <div class="channel-name">인스타그램</div>
+        <div class="channel-role" style="color: var(--warn);">브랜드 인지 및<br>주요 유입 채널</div>
+        <div class="channel-divider"></div>
+        <p class="channel-note">이벤트 홍보·트렌드 콘텐츠 발행<br>Y박스 앱과 연계 운영 중</p>
+      </div>
+      <div class="channel-card">
+        <div class="channel-card-top-border" style="background: var(--accent);"></div>
+        <div class="channel-icon">📱</div>
+        <div class="channel-name">Y박스 (앱)</div>
+        <div class="channel-role" style="color: var(--accent);">이벤트 참여 및<br>혜택 소비 채널</div>
+        <div class="channel-divider"></div>
+        <p class="channel-note">정보 제공·이벤트 참여·혜택 소비<br>인스타그램과 연계 운영 중</p>
+      </div>
+      <div class="channel-card">
+        <div class="channel-card-top-border" style="background: var(--accent2);"></div>
+        <div class="channel-icon">🌐</div>
+        <div class="channel-name">웹사이트</div>
+        <div class="channel-role" style="color: var(--accent2);">검색 기반<br>정보 탐색 채널</div>
+        <div class="channel-divider"></div>
+        <p class="channel-note">특정 목적 방문·정보 허브 역할 필요<br>현재 타 채널과 연계 <strong style="color:var(--warn); font-weight:700;">부재</strong></p>
+      </div>
+    </div>
+
+    <div class="warning-bar">
+      <span>⚠</span>
+      <span>현재 웹사이트는 인스타그램·Y박스 앱과 채널 연계 부재 — 독립적으로 운영 중</span>
+    </div>
+  </div>
+
+  <!-- ══ SLIDE 3 : 방문 목적 vs 현황 ══ -->
+  <div class="slide" id="slide-3">
+    <div class="accent-bar-top"></div>
+    <h2 class="slide-title">02 &nbsp; 웹사이트 방문 목적 vs 현황 Gap</h2>
+    <p class="slide-sub">사용자 니즈와 웹사이트 제공 정보 사이의 괴리</p>
+
+    <div class="gap-layout">
+      <div class="gap-col" style="border-color: rgba(91,141,239,0.3); background: var(--accent2-light);">
+        <div class="gap-col-title" style="color: var(--accent2);">방문자 주요 목적</div>
+        <div class="gap-item">
+          <span class="gap-icon" style="color: var(--accent2);">▸</span>
+          <span>Y 브랜드에 대한 정보 탐색</span>
+        </div>
+        <div class="gap-item">
+          <span class="gap-icon" style="color: var(--accent2);">▸</span>
+          <span>나에게 맞는 통신 혜택 확인</span>
+        </div>
+        <div class="gap-item" style="border:none;">
+          <span class="gap-icon" style="color: var(--accent2);">▸</span>
+          <span>현재 이용 중인 요금제 정보 조회</span>
+        </div>
+      </div>
+
+      <div class="gap-center">≠</div>
+
+      <div class="gap-col" style="border-color: rgba(232,64,74,0.25); background: var(--warn-light);">
+        <div class="gap-col-title" style="color: var(--warn);">웹사이트 현황</div>
+        <div class="gap-item">
+          <span class="gap-icon" style="color: var(--warn);">✕</span>
+          <span>브랜드 정보 구성 미흡</span>
+        </div>
+        <div class="gap-item">
+          <span class="gap-icon" style="color: var(--warn);">✕</span>
+          <span>혜택·요금제 정보 부재</span>
+        </div>
+        <div class="gap-item" style="border:none;">
+          <span class="gap-icon" style="color: var(--warn);">✕</span>
+          <span>채널 간 정보 허브 기능 없음</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="gap-footer">
+      → 방문 목적에 부합하는 정보가 부재하여 사용자 이탈 발생
+    </div>
+  </div>
+
+  <!-- ══ SLIDE 4 : 문제점 1 ══ -->
+  <div class="slide" id="slide-4">
+    <div class="accent-bar-top"></div>
+    <h2 class="slide-title">03 &nbsp; 문제점 1 — 메인 화면 브랜드 후킹 요소 부재</h2>
+    <p class="slide-sub">신규 방문자 이탈의 핵심 원인</p>
+
+    <span class="chip" style="background: var(--warn-light); color: var(--warn); border: 1px solid rgba(232,64,74,0.25); margin-bottom: 12px;">문제</span>
+
+    <div class="problem-rows">
+      <div class="problem-row">
+        <div class="problem-row-bar"></div>
+        <div class="problem-num">1</div>
+        <div class="problem-content">
+          <div class="problem-title">브랜드 정체성 전달 실패</div>
+          <div class="problem-body">메인 화면에서 Y 브랜드의 정체성과 핵심 가치를 즉각적으로 전달하지 못함</div>
+        </div>
+      </div>
+      <div class="problem-row">
+        <div class="problem-row-bar"></div>
+        <div class="problem-num">2</div>
+        <div class="problem-content">
+          <div class="problem-title">활동 영상 중심 구성의 한계</div>
+          <div class="problem-body">기존 팬에게는 유효하나, 처음 방문하는 신규 사용자에게 브랜드를 각인시키는 후킹 요소로 기능하지 못함</div>
+        </div>
+      </div>
+      <div class="problem-row">
+        <div class="problem-row-bar"></div>
+        <div class="problem-num">3</div>
+        <div class="problem-content">
+          <div class="problem-title">감성 소구 위주 텍스트 구성</div>
+          <div class="problem-body">스토리텔링·의미 부여 중심 구성으로 'Y가 무엇인가'를 명확히 전달하지 못함 — 정보 전달보다 감성 소구에 치우침</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="improve-box">
+      <span class="improve-label">개선 방향</span>
+      <span class="improve-text">브랜드 정체성을 즉각 인식할 수 있는 비주얼·메시지 중심의 메인 보드로 재구성</span>
+    </div>
+  </div>
+
+  <!-- ══ SLIDE 5 : 문제점 2 ══ -->
+  <div class="slide" id="slide-5">
+    <div class="accent-bar-top"></div>
+    <h2 class="slide-title">04 &nbsp; 문제점 2 — 내비게이션 및 카테고리 정보 구성 미흡</h2>
+    <p class="slide-sub">신규 방문자에게 비친화적인 정보 구조</p>
+
+    <span class="chip" style="background: var(--warn-light); color: var(--warn); border: 1px solid rgba(232,64,74,0.25); margin-bottom: 12px;">문제</span>
+
+    <div class="problem-grid">
+      <div class="problem-grid-card">
+        <div class="problem-grid-bar"></div>
+        <span class="problem-grid-num">1</span>
+        <div class="problem-grid-title">클릭 유인 부재</div>
+        <div class="problem-grid-body">카테고리 명칭만으로는 내용 파악 불가 → 탐색 동기 저하</div>
+      </div>
+      <div class="problem-grid-card">
+        <div class="problem-grid-bar"></div>
+        <span class="problem-grid-num">2</span>
+        <div class="problem-grid-title">통합 안내 페이지 부재</div>
+        <div class="problem-grid-body">Y박스·Y아티스트·Y퓨처리스트 등 Y 브랜드 전체를 소개하는 페이지 없음</div>
+      </div>
+      <div class="problem-grid-card">
+        <div class="problem-grid-bar"></div>
+        <span class="problem-grid-num">3</span>
+        <div class="problem-grid-title">아카이브 및 설명 부족</div>
+        <div class="problem-grid-body">각 페이지의 활동 소개·아카이브 미흡으로 충분한 정보 전달 불가</div>
+      </div>
+      <div class="problem-grid-card">
+        <div class="problem-grid-bar"></div>
+        <span class="problem-grid-num">4</span>
+        <div class="problem-grid-title">UI/UX 일관성 부재</div>
+        <div class="problem-grid-body">굿즈·서체·트렌드북 다운로드 상세 페이지 간 디자인 통일성 없음</div>
+      </div>
+    </div>
+
+    <div class="improve-box">
+      <span class="improve-label">개선 방향</span>
+      <span class="improve-text">내비게이션 구조와 카테고리 콘텐츠를 재편하여 Y 브랜드 아이덴티티를 일관되게 전달하는 정보 체계 구축</span>
+    </div>
+  </div>
+
+  <!-- ══ SLIDE 6 : 문제점 3 ══ -->
+  <div class="slide" id="slide-6">
+    <div class="accent-bar-top"></div>
+    <h2 class="slide-title">05 &nbsp; 문제점 3 — Y덤 혜택 정보 부재로 재방문 유인 상실</h2>
+    <p class="slide-sub">이탈 구조와 기회 손실</p>
+
+    <span class="chip" style="background: var(--warn-light); color: var(--warn); border: 1px solid rgba(232,64,74,0.25); margin-bottom: 16px;">문제</span>
+
+    <div class="flow-diagram">
+      <div class="flow-step blue">사용자<br>웹사이트 방문</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step blue">Y덤 혜택<br>정보 탐색</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step red">KT 공식사이트로<br>2차 이동 유도</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step red">Y 브랜드 사이트<br>재방문 동기 소멸</div>
+    </div>
+
+    <div class="problem-bullets">
+      <div class="bullet-row">
+        <span class="bullet-x">✕</span>
+        <span>혜택 정보 확인 후 KT 사이트로 이동 → Y 브랜드 웹사이트 재방문 동기 미형성</span>
+      </div>
+      <div class="bullet-row">
+        <span class="bullet-x">✕</span>
+        <span>Y덤 요금제 관심 사용자의 웹사이트 유입 경로 자체가 부재</span>
+      </div>
+      <div class="bullet-row" style="border:none; padding-bottom:0;">
+        <span class="bullet-x">✕</span>
+        <span>잠재 신규 고객의 브랜드 전환 접점 기회 손실</span>
+      </div>
+    </div>
+
+    <div class="improve-box">
+      <span class="improve-label">개선 방향</span>
+      <span class="improve-text">Y덤 혜택 콘텐츠를 웹사이트 내 직접 제공 → 신규 유입 및 재방문이 자연스럽게 이어지는 구조로 개선</span>
+    </div>
+  </div>
+
+  <!-- ══ SLIDE 7 : 요약 ══ -->
+  <div class="slide" id="slide-7">
+    <div class="accent-bar-top"></div>
+    <h2 class="slide-title">06 &nbsp; 문제점 요약 및 개선 방향</h2>
+    <p class="slide-sub">3가지 핵심 과제</p>
+
+    <div class="summary-rows">
+      <div class="summary-row">
+        <div class="summary-num-box">01</div>
+        <div class="summary-prob-box">
+          <div class="summary-label" style="color: var(--warn);">문제</div>
+          <div class="summary-text" style="color:var(--text2);">메인 화면 브랜드 후킹 요소 부재</div>
+        </div>
+        <div class="summary-arrow-box">▶</div>
+        <div class="summary-fix-box">
+          <div class="summary-label" style="color: var(--accent);">개선 방향</div>
+          <div class="summary-text">비주얼·메시지 중심 메인 보드 재구성</div>
+        </div>
+      </div>
+
+      <div class="summary-row">
+        <div class="summary-num-box">02</div>
+        <div class="summary-prob-box">
+          <div class="summary-label" style="color: var(--warn);">문제</div>
+          <div class="summary-text" style="color:var(--text2);">내비게이션 및 카테고리 정보 구성 미흡</div>
+        </div>
+        <div class="summary-arrow-box">▶</div>
+        <div class="summary-fix-box">
+          <div class="summary-label" style="color: var(--accent);">개선 방향</div>
+          <div class="summary-text">Y 브랜드 통합 안내 정보 체계 구축</div>
+        </div>
+      </div>
+
+      <div class="summary-row">
+        <div class="summary-num-box">03</div>
+        <div class="summary-prob-box">
+          <div class="summary-label" style="color: var(--warn);">문제</div>
+          <div class="summary-text" style="color:var(--text2);">Y덤 혜택 정보 부재 — 재방문 유인 상실</div>
+        </div>
+        <div class="summary-arrow-box">▶</div>
+        <div class="summary-fix-box">
+          <div class="summary-label" style="color: var(--accent);">개선 방향</div>
+          <div class="summary-text">혜택 콘텐츠 자체 제공, 신규 유입 구조 확보</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+
+  <!-- ══ SLIDE 8 : 섹션 브레이크 — 개선사항 ══ -->
+  <div class="slide section-break" id="slide-8">
+    <div class="accent-bar-top"></div>
+    <div class="section-break-inner">
+      <span class="section-part-label">Part 02</span>
+      <h2 class="section-break-title">개선사항</h2>
+      <p class="section-break-sub">문제점을 해소하기 위한 핵심 개선 방향과<br>세부 페이지 구성 방안을 제안합니다.</p>
+      <div style="margin-top:32px; display:flex; gap:10px; flex-wrap:wrap;">
+        <span style="background:var(--accent-light); color:var(--accent); font-size:12px; font-weight:700; padding:6px 16px; border-radius:20px;">① 메인보드 구성</span>
+        <span style="background:var(--accent-light); color:var(--accent); font-size:12px; font-weight:700; padding:6px 16px; border-radius:20px;">② 상단 내비게이션 개편</span>
+        <span style="background:var(--accent-light); color:var(--accent); font-size:12px; font-weight:700; padding:6px 16px; border-radius:20px;">③ Y 브랜드 페이지</span>
+        <span style="background:var(--accent-light); color:var(--accent); font-size:12px; font-weight:700; padding:6px 16px; border-radius:20px;">④ Y덤 페이지</span>
+      </div>
+    </div>
+    <div class="section-break-deco">PART<br>02</div>
+  </div>
+
+  <!-- ══ SLIDE 9 : 개선 1 — 메인보드 구성 ══ -->
+  <div class="slide" id="slide-9">
+    <div class="accent-bar-top"></div>
+    <h2 class="slide-title">07 &nbsp; 개선 1 — 메인보드 구성</h2>
+    <p class="slide-sub">Y 브랜드 정체성을 첫 화면에서 즉각 후킹하는 대문 설계</p>
+
+    <div class="content-mockup-layout wide-content" style="margin-bottom:12px;">
+      <div class="content-col">
+        <div class="intent-box">
+          <div class="intent-title">기획의도</div>
+          <div class="intent-item"><span class="intent-dot">▸</span><span>웹사이트 진입 즉시 Y 브랜드 정체성을 체감할 수 있는 메인 보드 화면 필요</span></div>
+          <div class="intent-item"><span class="intent-dot">▸</span><span><strong>슬로건 중심 메인 보드</strong> + 앱 다운로드 랜딩 버튼 노출로 Y 정체성 강화</span></div>
+          <div class="intent-item"><span class="intent-dot">▸</span><span>브랜드 톤앤매너·룩앤필을 대문에서 후킹하게 전달, 신규 방문자 이탈 방지</span></div>
+          <div style="margin-top:8px; padding:10px 12px; background:#fff; border-radius:8px; border:1px solid var(--border);">
+            <div style="font-size:10px; font-weight:700; color:var(--accent); margin-bottom:6px;">추가 구성 요소</div>
+            <div style="display:flex; gap:7px; flex-wrap:wrap;">
+              <span style="font-size:11px; background:var(--accent); color:#fff; padding:3px 10px; border-radius:4px; font-weight:600;">팝업 창</span>
+              <span style="font-size:11px; background:var(--accent2-light); color:var(--accent2); padding:3px 10px; border-radius:4px; font-weight:600; border:1px solid rgba(91,141,239,0.2);">앱 다운로드 버튼</span>
+              <span style="font-size:11px; background:var(--accent2-light); color:var(--accent2); padding:3px 10px; border-radius:4px; font-weight:600; border:1px solid rgba(91,141,239,0.2);">슬로건 비주얼</span>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:6px; flex:1; min-height:0;">
+          <div style="font-size:10px; font-weight:700; color:var(--gray); letter-spacing:1.5px; text-transform:uppercase;">레퍼런스 (Young한 브랜드)</div>
+          <div class="ref-grid" style="flex:1;">
+            <div class="ref-card"><div class="ref-num">1</div><div class="ref-content"><div class="ref-brand">토스</div><div class="ref-desc">금융의 모든 것, 쉽고 간편하게</div></div></div>
+            <div class="ref-card"><div class="ref-num">2</div><div class="ref-content"><div class="ref-brand">카카오</div><div class="ref-desc">AI로 새로워지는 카카오톡</div></div></div>
+            <div class="ref-card"><div class="ref-num">3</div><div class="ref-content"><div class="ref-brand">배달의민족</div><div class="ref-desc">야식의 설렘, 식지 않도록</div></div></div>
+            <div class="ref-card"><div class="ref-num">4</div><div class="ref-content"><div class="ref-brand">라인</div><div class="ref-desc">Life on LINE</div></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="mockup-col">
+        <div class="mockup-col-label">시안 이미지</div>
+        <div class="mockup-placeholder" style="flex:1;">
+          <div class="mockup-placeholder-icon">🖼</div>
+          <div class="mockup-placeholder-label">메인보드 시안</div>
+          <div class="mockup-placeholder-sub">히어로 섹션 · 슬로건 · CTA</div>
+        </div>
+      </div>
+    </div>
+    <div class="improve-box">
+      <span class="improve-label">적용 방향</span>
+      <span class="improve-text">강렬한 슬로건 + CTA 버튼 중심의 히어로 섹션으로 재설계 — 팝업 창을 통한 이벤트·신규 정보 즉시 전달</span>
+    </div>
+  </div>
+
+  <!-- ══ SLIDE 10 : 개선 2 — 상단 내비게이션 ══ -->
+  <div class="slide" id="slide-10">
+    <div class="accent-bar-top"></div>
+    <h2 class="slide-title">08 &nbsp; 개선 2 — 상단 내비게이션 개편</h2>
+    <p class="slide-sub">분산된 서비스·프로젝트를 통합하여 탐색 가독성 강화 (REF: 카카오뱅크)</p>
+
+    <div class="content-mockup-layout" style="margin-bottom:12px;">
+      <div class="content-col">
+        <div class="nav-compare" style="flex:1; display:grid; grid-template-columns:1fr 40px 1fr; gap:0; min-height:0;">
+          <div class="nav-col">
+            <div class="nav-col-title" style="color:var(--warn);">AS-IS · 현재</div>
+            <div class="nav-item old"><span class="nav-dot">●</span> Y박스</div>
+            <div class="nav-item old"><span class="nav-dot">●</span> Y아티스트</div>
+            <div class="nav-item old"><span class="nav-dot">●</span> Y퓨처리스트</div>
+            <div class="nav-item old"><span class="nav-dot">●</span> 콜라보</div>
+            <div class="nav-item old"><span class="nav-dot">●</span> 다운로드</div>
+            <div style="margin-top:10px; padding:9px 12px; background:var(--warn-light); border-radius:8px; font-size:11px; color:var(--warn);">✕ &nbsp;카테고리 명칭만으로 내용 파악 불가</div>
+          </div>
+          <div class="nav-center" style="font-size:18px;">→</div>
+          <div class="nav-col" style="border-color:rgba(123,94,248,0.25); background:var(--accent-light);">
+            <div class="nav-col-title" style="color:var(--accent);">TO-BE · 개선안</div>
+            <div class="nav-item new-item"><span class="nav-dot" style="color:var(--accent);">●</span> KT Y 브랜드</div>
+            <div class="nav-item new-item"><span class="nav-dot" style="color:var(--accent);">●</span> Y덤</div>
+            <div class="nav-item new-item"><span class="nav-dot" style="color:var(--accent);">●</span> Y 매거진</div>
+            <div class="nav-item new-item"><span class="nav-dot" style="color:var(--accent);">●</span> Y박스</div>
+            <div class="nav-item new-item"><span class="nav-dot" style="color:var(--accent);">●</span> Y 프로젝트</div>
+            <div class="nav-sub">Y퓨처리스트 · Y아티스트 · Y트렌드북</div>
+            <div class="nav-item new-item"><span class="nav-dot" style="color:var(--accent);">●</span> 다운로드</div>
+            <div class="nav-sub">디지털 굿즈 · 서체</div>
+            <div class="nav-item new-item"><span class="nav-dot" style="color:var(--accent);">●</span> 소식</div>
+          </div>
+        </div>
+      </div>
+      <div class="mockup-col">
+        <div class="mockup-col-label">시안 이미지</div>
+        <div class="mockup-placeholder" style="flex:1;">
+          <div class="mockup-placeholder-icon">🖼</div>
+          <div class="mockup-placeholder-label">내비게이션 시안</div>
+          <div class="mockup-placeholder-sub">상단 GNB 구성 · 드롭다운</div>
+        </div>
+      </div>
+    </div>
+    <div class="improve-box">
+      <span class="improve-label">기대효과</span>
+      <span class="improve-text">명확한 카테고리 분류로 탐색 동기 향상 — 추후 새로운 프로젝트 추가 시에도 확장 용이한 구조</span>
+    </div>
+  </div>
+
+  <!-- ══ SLIDE 11 : 개선 3 — Y브랜드 페이지 ══ -->
+  <div class="slide" id="slide-11">
+    <div class="accent-bar-top"></div>
+    <h2 class="slide-title">09 &nbsp; 개선 3 — Y 브랜드 페이지</h2>
+    <p class="slide-sub">브랜드 히스토리와 아이덴티티를 가장 깊이감 있게 전달하는 페이지</p>
+
+    <div class="content-mockup-layout wide-content" style="margin-bottom:12px;">
+      <div class="content-col">
+        <div class="intent-box">
+          <div class="intent-title">기획의도</div>
+          <div class="intent-item"><span class="intent-dot">▸</span><span>메인보드 후킹과 달리, Y브랜드 자체의 정체성을 <strong>깊이감 있게</strong> 담는 전용 페이지</span></div>
+          <div class="intent-item"><span class="intent-dot">▸</span><span>Y브랜드 <strong>10년</strong>을 가시적으로 나타내어 브랜드 히스토리를 강조</span></div>
+          <div class="intent-item"><span class="intent-dot">▸</span><span>상세 정보를 탐색하려는 방문자를 위한 인포메이션 허브 역할</span></div>
+        </div>
+        <div class="page-card" style="flex:1;">
+          <div style="font-size:10px; font-weight:700; color:var(--accent); letter-spacing:1px; text-transform:uppercase; margin-bottom:10px;">페이지 구성</div>
+          <div class="page-item"><span class="page-item-dot">▸</span><span><strong>Y스포트라이트</strong> 슬로건 — 빛이 나오는 방향으로 스크롤 연출</span></div>
+          <div class="page-item"><span class="page-item-dot">▸</span><span><strong>10년 연혁 타임라인</strong> — Y브랜드가 지금까지 어떻게 변화해왔는지 시각화</span></div>
+          <div class="page-item"><span class="page-item-dot">▸</span><span>스포트라이트를 받는 주인공으로서 마무리 슬로건</span></div>
+          <div class="page-item" style="border:none;"><span class="page-item-dot">▸</span><span>클로징 메시지: <em style="color:var(--accent);">"있는 그대로 빛나는 Y"</em></span></div>
+        </div>
+      </div>
+      <div class="mockup-col">
+        <div class="mockup-col-label">시안 이미지</div>
+        <div class="mockup-placeholder" style="flex:1; min-height:120px;">
+          <div class="mockup-placeholder-icon">🖼</div>
+          <div class="mockup-placeholder-label">Y브랜드 페이지 시안</div>
+          <div class="mockup-placeholder-sub">타임라인 · 스포트라이트 연출</div>
+        </div>
+      </div>
+    </div>
+    <div class="improve-box">
+      <span class="improve-label">핵심 컨셉</span>
+      <span class="improve-text">Y스포트라이트 — 스크롤 따라 빛이 내려오는 인터랙션으로 "빛나는 Y"의 브랜드 메시지를 체험하도록 설계</span>
+    </div>
+  </div>
+
+  <!-- ══ SLIDE 12 : 개선 4 — Y덤 페이지 ══ -->
+  <div class="slide" id="slide-12">
+    <div class="accent-bar-top"></div>
+    <h2 class="slide-title">10 &nbsp; 개선 4 — Y덤 페이지</h2>
+    <p class="slide-sub">Y의 가장 큰 특징인 Y덤 요금제 — 정보 전달을 최우선으로 한 페이지 설계</p>
+
+    <div class="content-mockup-layout" style="margin-bottom:12px;">
+      <div class="content-col">
+        <div class="intent-box">
+          <div class="intent-title">기획의도</div>
+          <div class="intent-item"><span class="intent-dot">▸</span><span>Y덤 요금제를 소개하기 위한 페이지 — <strong>정보 전달 최우선</strong></span></div>
+          <div class="intent-item"><span class="intent-dot">▸</span><span>요금제 가이드 읽기 전 간략 소개로 진입 장벽 낮춤</span></div>
+          <div class="intent-item" style="border:none;"><span class="intent-dot">▸</span><span>KT 사이트 이동 없이 <strong>웹사이트 내 직접 제공</strong>으로 재방문 유인</span></div>
+        </div>
+        <div class="page-card" style="flex:1;">
+          <div style="font-size:10px; font-weight:700; color:var(--accent2); letter-spacing:1px; text-transform:uppercase; margin-bottom:10px;">페이지 구성</div>
+          <div class="page-item"><span class="page-item-dot" style="color:var(--accent2);">▸</span><span>Y덤 요금제 일반 설명 + <strong>핵심 정리 카드</strong></span></div>
+          <div class="page-item"><span class="page-item-dot" style="color:var(--accent2);">▸</span><span><strong>페르소나형 카드 UI</strong> — 상황별 맞춤 요금제 탐색</span></div>
+          <div class="page-item"><span class="page-item-dot" style="color:var(--accent2);">▸</span><span>복잡한 요금제 구조를 직관적으로 시각화</span></div>
+          <div class="page-item" style="border:none;"><span class="page-item-dot" style="color:var(--accent2);">▸</span><span>혜택 몰아보기 페이지로 탐색 장벽 최소화</span></div>
+        </div>
+      </div>
+      <div class="mockup-col">
+        <div class="mockup-col-label">시안 이미지</div>
+        <div class="mockup-grid" style="flex:1; grid-template-rows:1fr 1fr; grid-template-columns:1fr 1fr;">
+          <div class="mockup-placeholder">
+            <div class="mockup-placeholder-icon" style="font-size:18px;">🖼</div>
+            <div class="mockup-placeholder-label" style="font-size:10px;">요금제 소개</div>
+          </div>
+          <div class="mockup-placeholder">
+            <div class="mockup-placeholder-icon" style="font-size:18px;">🖼</div>
+            <div class="mockup-placeholder-label" style="font-size:10px;">핵심 정리 카드</div>
+          </div>
+          <div class="mockup-placeholder">
+            <div class="mockup-placeholder-icon" style="font-size:18px;">🖼</div>
+            <div class="mockup-placeholder-label" style="font-size:10px;">페르소나형 UI</div>
+          </div>
+          <div class="mockup-placeholder">
+            <div class="mockup-placeholder-icon" style="font-size:18px;">🖼</div>
+            <div class="mockup-placeholder-label" style="font-size:10px;">혜택 몰아보기</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="improve-box">
+      <span class="improve-label">핵심 컨셉</span>
+      <span class="improve-text">페르소나 기반 카드 UI — "나 같은 사람이 쓰는 요금제"로 쉽게 탐색, 자연스러운 KT Y덤 가입 전환 유도</span>
+    </div>
+  </div>
+
+  <!-- ══ SLIDE 13 : 섹션 브레이크 — 새로운 콘텐츠 제안 ══ -->
+  <div class="slide section-break" id="slide-13">
+    <div class="accent-bar-top"></div>
+    <div class="section-break-inner">
+      <span class="section-part-label">Part 03</span>
+      <h2 class="section-break-title">새로운<br>콘텐츠 제안</h2>
+      <p class="section-break-sub">재방문 유인과 바이럴 시너지를 위한<br>신규 콘텐츠 아이디어를 제안합니다.</p>
+      <div style="margin-top:32px; display:flex; gap:10px; flex-wrap:wrap;">
+        <span style="background:var(--accent-light); color:var(--accent); font-size:12px; font-weight:700; padding:6px 16px; border-radius:20px;">🤖 AI 프롬프트 아카이브</span>
+        <span style="background:var(--accent-light); color:var(--accent); font-size:12px; font-weight:700; padding:6px 16px; border-radius:20px;">📊 트렌드 테스트</span>
+        <span style="background:var(--accent-light); color:var(--accent); font-size:12px; font-weight:700; padding:6px 16px; border-radius:20px;">🎨 Y Moodboard</span>
+      </div>
+    </div>
+    <div class="section-break-deco">PART<br>03</div>
+  </div>
+
+  <!-- ══ SLIDE 14 : AI 프롬프트 아카이브 ══ -->
+  <div class="slide" id="slide-14">
+    <div class="accent-bar-top"></div>
+    <h2 class="slide-title">11 &nbsp; 새로운 콘텐츠 — AI 프롬프트 아카이브</h2>
+    <p class="slide-sub">트렌드를 직접 만드는 Y 브랜드 — AI 이미지 생성 프롬프트를 채널 자산으로</p>
+
+    <div class="content-mockup-layout wide-content" style="margin-bottom:12px;">
+      <div class="content-col">
+        <div class="three-col" style="flex:0 0 auto; gap:10px;">
+          <div class="page-card" style="padding:16px 14px;">
+            <div style="font-size:20px; margin-bottom:6px;">🤖</div>
+            <div style="font-size:12px; font-weight:800; color:var(--text); margin-bottom:8px;">기획의도</div>
+            <div class="page-item" style="padding:5px 0;"><span class="page-item-dot">▸</span><span style="font-size:11px;">AI 프롬프트 이미지 만들기가 Z세대 트렌드로 정착</span></div>
+            <div class="page-item" style="padding:5px 0;"><span class="page-item-dot">▸</span><span style="font-size:11px;">Y브랜드가 트렌드를 <strong>직접 만드는</strong> 채널로 전환</span></div>
+            <div class="page-item" style="padding:5px 0; border:none;"><span class="page-item-dot">▸</span><span style="font-size:11px;">REF: 리락쿠마·야구장 여신 AI 프롬프트 유행 사례</span></div>
+          </div>
+          <div class="page-card" style="padding:16px 14px;">
+            <div style="font-size:20px; margin-bottom:6px;">⚙️</div>
+            <div style="font-size:12px; font-weight:800; color:var(--text); margin-bottom:8px;">실행방안</div>
+            <div class="page-item" style="padding:5px 0;"><span class="page-item-dot">▸</span><span style="font-size:11px;">매달 Y브랜드 선정 <strong>트렌드 키워드</strong> 공개</span></div>
+            <div class="page-item" style="padding:5px 0;"><span class="page-item-dot">▸</span><span style="font-size:11px;">키워드 기반 <strong>AI 프롬프트</strong> 제공</span></div>
+            <div class="page-item" style="padding:5px 0; border:none;"><span class="page-item-dot">▸</span><span style="font-size:11px;">사용자 결과물 <strong>아카이브 누적</strong></span></div>
+          </div>
+          <div class="page-card" style="padding:16px 14px;">
+            <div style="font-size:20px; margin-bottom:6px;">📈</div>
+            <div style="font-size:12px; font-weight:800; color:var(--text); margin-bottom:8px;">기대효과</div>
+            <div class="page-item" style="padding:5px 0;"><span class="page-item-dot">▸</span><span style="font-size:11px;">월별 업데이트로 <strong>정기 재방문</strong> 유도</span></div>
+            <div class="page-item" style="padding:5px 0;"><span class="page-item-dot">▸</span><span style="font-size:11px;">@yspotlight 태그 → <strong>채널 연계 바이럴</strong></span></div>
+            <div class="page-item" style="padding:5px 0; border:none;"><span class="page-item-dot">▸</span><span style="font-size:11px;">Y트렌드북 연계 → 브랜드 정체성 강화</span></div>
+          </div>
+        </div>
+        <div class="improve-box" style="margin-top:10px;">
+          <span class="improve-label">채널 연계</span>
+          <span class="improve-text">웹사이트 아카이브 ↔ @yspotlight ↔ Y트렌드북 — 3채널 트렌드 사이클 연결</span>
+        </div>
+      </div>
+      <div class="mockup-col">
+        <div class="mockup-col-label">시안 이미지</div>
+        <div class="mockup-placeholder" style="flex:1;">
+          <div class="mockup-placeholder-icon">🖼</div>
+          <div class="mockup-placeholder-label">AI 프롬프트 아카이브 시안</div>
+          <div class="mockup-placeholder-sub">키워드 공개 · 아카이브 갤러리</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SLIDE 15 : 트렌드 테스트 ══ -->
+  <div class="slide" id="slide-15">
+    <div class="accent-bar-top"></div>
+    <h2 class="slide-title">12 &nbsp; 새로운 콘텐츠 — 나는 몇% 트렌디한가?</h2>
+    <p class="slide-sub">트렌드에 민감한 20대의 바이럴 심리를 활용한 참여형 테스트 콘텐츠</p>
+
+    <div class="content-mockup-layout wide-content" style="margin-bottom:12px;">
+      <div class="content-col">
+        <div class="intent-box">
+          <div class="intent-title">기획의도</div>
+          <div class="intent-item"><span class="intent-dot">▸</span><span>에겐테토·MBTI처럼 공유하고 싶은 바이럴 테스트 — 20대와 Y브랜드의 특성 활용</span></div>
+          <div class="intent-item" style="border:none;"><span class="intent-dot">▸</span><span>트렌드 키워드 기반으로 계속해서 방문할 수 있는 구조 설계 (와퓨)</span></div>
+        </div>
+        <div class="page-card" style="flex:1;">
+          <div style="font-size:10px; font-weight:700; color:var(--accent); letter-spacing:1px; text-transform:uppercase; margin-bottom:10px;">실행방안</div>
+          <div class="page-item"><span class="page-item-dot">▸</span><span>트렌드 키워드 기반 짧은 테스트 제공</span></div>
+          <div class="page-item"><span class="page-item-dot">▸</span><span>결과에 따라 트렌드 유형 및 점수 제공</span></div>
+          <div class="page-item"><span class="page-item-dot">▸</span><span>공유하고 싶게 만드는 <strong>귀여운 결과 카드</strong> 제작</span></div>
+          <div class="page-item" style="border:none;"><span class="page-item-dot">▸</span><span><strong>2~3주 간격</strong>으로 테스트 문제 업데이트 → 반복 방문 유도</span></div>
+          <div style="margin-top:10px; padding:10px 12px; background:var(--warn-light); border-radius:8px; font-size:11px; color:var(--warn); font-weight:600;">
+            🔥 바이럴되면 대규모 신규 방문 유입 기대
+          </div>
+        </div>
+        <div class="page-card" style="flex:0 0 auto;">
+          <div style="font-size:10px; font-weight:700; color:var(--accent); letter-spacing:1px; text-transform:uppercase; margin-bottom:8px;">기대효과</div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <span class="effect-badge">📲 SNS 자발적 공유</span>
+            <span class="effect-badge">🔄 주기적 재방문</span>
+            <span class="effect-badge">🎯 신규 유입 확대</span>
+          </div>
+        </div>
+      </div>
+      <div class="mockup-col">
+        <div class="mockup-col-label">시안 이미지</div>
+        <div class="mockup-grid" style="flex:1; grid-template-rows:1fr 1fr; grid-template-columns:1fr 1fr;">
+          <div class="mockup-placeholder">
+            <div class="mockup-placeholder-icon" style="font-size:18px;">🖼</div>
+            <div class="mockup-placeholder-label" style="font-size:10px;">테스트 화면</div>
+          </div>
+          <div class="mockup-placeholder">
+            <div class="mockup-placeholder-icon" style="font-size:18px;">🖼</div>
+            <div class="mockup-placeholder-label" style="font-size:10px;">결과 카드</div>
+          </div>
+          <div class="mockup-placeholder" style="grid-column: span 2;">
+            <div class="mockup-placeholder-icon" style="font-size:18px;">🖼</div>
+            <div class="mockup-placeholder-label" style="font-size:10px;">공유 UI 전체 화면</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="improve-box">
+      <span class="improve-label">핵심 목표</span>
+      <span class="improve-text">테스트 → 결과 공유 → 친구 유입 → 재방문의 바이럴 루프 설계</span>
+    </div>
+  </div>
+
+  <!-- ══ SLIDE 16 : Y Moodboard ══ -->
+  <div class="slide" id="slide-16">
+    <div class="accent-bar-top"></div>
+    <h2 class="slide-title">13 &nbsp; 새로운 콘텐츠 — Y Moodboard</h2>
+    <p class="slide-sub">Y아티스트의 디자인으로 20대 일상을 빛나게 만드는 무드보드 제작 서비스</p>
+
+    <div class="content-mockup-layout wide-content" style="margin-bottom:12px;">
+      <div class="content-col">
+        <div class="intent-box">
+          <div class="intent-title">기획의도</div>
+          <div class="intent-item"><span class="intent-dot">▸</span><span>Y아티스트 디자인 활용해 20대 데일리 무드보드(인스타 스토리) 제작 사이트 구축</span></div>
+          <div class="intent-item"><span class="intent-dot">▸</span><span><em>"있는 그대로 빛나는 Y"</em> — 유저 각자의 일상이 빛날 수 있도록, 브랜드 메시지와 연결</span></div>
+          <div class="intent-item" style="border:none;"><span class="intent-dot">▸</span><span>Y아티스트 사업 인지도 제고 + 작업물 활발하게 활용</span></div>
+        </div>
+        <div class="page-card" style="flex:1;">
+          <div style="font-size:10px; font-weight:700; color:var(--accent); letter-spacing:1px; text-transform:uppercase; margin-bottom:10px;">실행방안</div>
+          <div class="page-item"><span class="page-item-dot">▸</span><span>Y아티스트 작품을 색감·분위기 기준 <strong>3~5가지 무드</strong>로 분류 → 스티커·배경 제공</span></div>
+          <div class="page-item"><span class="page-item-dot">▸</span><span>인스타 <strong>피드형·스토리형</strong> 레이아웃 2~3종 / 사진 업로드 + 텍스트 자유 배치</span></div>
+          <div class="page-item"><span class="page-item-dot">▸</span><span><strong>링크 공유</strong>로 친구와 함께 디자인 (차별점)</span></div>
+          <div class="page-item" style="border:none;"><span class="page-item-dot">▸</span><span>공유/저장 버튼으로 SNS 바로 공유 가능</span></div>
+        </div>
+        <div class="page-card" style="flex:0 0 auto;">
+          <div style="font-size:10px; font-weight:700; color:var(--accent); letter-spacing:1px; text-transform:uppercase; margin-bottom:8px;">기대효과</div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <span class="effect-badge">🎨 Y아티스트 인지도 제고</span>
+            <span class="effect-badge">🔄 일상 속 재방문 유도</span>
+            <span class="effect-badge">📲 SNS 자연 확산</span>
+          </div>
+        </div>
+      </div>
+      <div class="mockup-col">
+        <div class="mockup-col-label">시안 이미지</div>
+        <div class="mockup-grid" style="flex:1; grid-template-rows:1fr 1fr; grid-template-columns:1fr 1fr;">
+          <div class="mockup-placeholder">
+            <div class="mockup-placeholder-icon" style="font-size:18px;">🖼</div>
+            <div class="mockup-placeholder-label" style="font-size:10px;">무드 선택 화면</div>
+          </div>
+          <div class="mockup-placeholder">
+            <div class="mockup-placeholder-icon" style="font-size:18px;">🖼</div>
+            <div class="mockup-placeholder-label" style="font-size:10px;">보드 편집 화면</div>
+          </div>
+          <div class="mockup-placeholder">
+            <div class="mockup-placeholder-icon" style="font-size:18px;">🖼</div>
+            <div class="mockup-placeholder-label" style="font-size:10px;">완성 결과물</div>
+          </div>
+          <div class="mockup-placeholder">
+            <div class="mockup-placeholder-icon" style="font-size:18px;">🖼</div>
+            <div class="mockup-placeholder-label" style="font-size:10px;">공유 UI</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="improve-box">
+      <span class="improve-label">핵심 차별점</span>
+      <span class="improve-text">링크 공유로 친구와 함께 무드보드 제작 — 협업형 콘텐츠로 자연스럽게 새로운 사용자를 Y 웹사이트로 유입</span>
+    </div>
+  </div>
+
+  <!-- ══ SLIDE 17 : 전체 기대효과 및 레슨런+인사이트 ══ -->
+  <div class="slide" id="slide-17">
+    <div class="accent-bar-top"></div>
+    <h2 class="slide-title">14 &nbsp; 전체 기대효과 및 레슨런 · 인사이트</h2>
+    <p class="slide-sub">이번 제안을 통해 기대되는 변화와 기획 과정에서 얻은 핵심 인사이트</p>
+
+    <div class="insight-grid" style="margin-bottom:14px;">
+      <!-- 기대효과 -->
+      <div class="insight-card">
+        <div class="insight-card-header">
+          <div class="insight-card-icon">📈</div>
+          <div class="insight-card-title">전체 기대효과</div>
+        </div>
+        <div class="insight-item"><span class="insight-dot">▸</span><span><strong>신규 유입 증대</strong> — 메인보드 후킹 강화 + 트렌드 테스트·AI 프롬프트 바이럴로 자연 유입 경로 확보</span></div>
+        <div class="insight-item"><span class="insight-dot">▸</span><span><strong>재방문율 향상</strong> — 월별 콘텐츠 업데이트(AI 프롬프트, 트렌드 테스트)로 정기적 재방문 설계</span></div>
+        <div class="insight-item"><span class="insight-dot">▸</span><span><strong>채널 연계 강화</strong> — 웹사이트·인스타그램·Y박스 앱의 3채널 유기적 연결로 사용자 여정 완성</span></div>
+        <div class="insight-item"><span class="insight-dot">▸</span><span><strong>브랜드 인지도 강화</strong> — 일관된 톤앤매너·Y아티스트 활용으로 브랜드 정체성 강화</span></div>
+        <div class="insight-item"><span class="insight-dot">▸</span><span><strong>Y덤 전환율 향상</strong> — 요금제 정보 직접 제공으로 잠재 고객의 KT Y덤 가입 전환 유도</span></div>
+      </div>
+
+      <!-- 레슨런 & 인사이트 -->
+      <div class="insight-card" style="border-color:rgba(123,94,248,0.2); background:var(--accent-light);">
+        <div class="insight-card-header" style="border-color:rgba(123,94,248,0.2);">
+          <div class="insight-card-icon" style="background:#fff;">💡</div>
+          <div class="insight-card-title">레슨런 · 인사이트</div>
+        </div>
+        <div class="insight-item"><span class="insight-dot">▸</span><span><strong>목적 중심 설계의 중요성</strong> — 채널별 방문 목적이 명확히 다름. 웹사이트는 '정보 탐색 허브'로 역할을 재정의해야 함</span></div>
+        <div class="insight-item"><span class="insight-dot">▸</span><span><strong>진입 장벽 낮추기</strong> — 신규 방문자를 위한 첫인상(메인보드·내비게이션)이 이탈율을 결정하는 핵심 변수</span></div>
+        <div class="insight-item"><span class="insight-dot">▸</span><span><strong>콘텐츠 자산화 전략</strong> — 단순 정보 제공을 넘어, 사용자 참여로 누적되는 콘텐츠가 장기적 웹사이트 가치를 만듦</span></div>
+        <div class="insight-item"><span class="insight-dot">▸</span><span><strong>채널 연계 설계</strong> — 각 채널이 독립적으로 운영될 때보다 유기적으로 연결될 때 브랜드 경험의 깊이가 달라짐</span></div>
+      </div>
+    </div>
+
+    <div style="background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%); border-radius:10px; padding:16px 24px; display:flex; align-items:center; justify-content:space-between;">
+      <div>
+        <div style="font-size:10px; font-weight:700; color:rgba(255,255,255,0.7); letter-spacing:1.5px; text-transform:uppercase; margin-bottom:4px;">최종 목표</div>
+        <div style="font-size:14px; font-weight:700; color:#fff; line-height:1.5;">Y 웹사이트를 <strong>브랜드를 경험하는 공간</strong>으로 — 방문 → 탐색 → 참여 → 재방문의 선순환 구조 완성</div>
+      </div>
+      <div style="font-size:32px; flex-shrink:0; margin-left:20px; opacity:0.8;">✨</div>
+    </div>
+  </div>
+
+</div><!-- /track -->
+</div><!-- /wrapper -->
+
+<div class="keyboard-hint">← → 방향키 또는 버튼으로 이동</div>
+
+<script>
+  const TOTAL = 17;
+  let current = 0;
+
+  const track = document.getElementById('track');
+  const counter = document.getElementById('slideCounter');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const dotsEl = document.getElementById('dots');
+
+  // 도트 생성
+  for (let i = 0; i < TOTAL; i++) {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === 0 ? ' active' : '');
+    d.onclick = () => goTo(i);
+    dotsEl.appendChild(d);
+  }
+
+  function goTo(idx) {
+    // 이전 슬라이드 active 제거
+    document.getElementById('slide-' + (current + 1)).classList.remove('active');
+    current = Math.max(0, Math.min(TOTAL - 1, idx));
+    track.style.transform = `translateX(-${current * 100}%)`;
+    counter.textContent = `${current + 1} / ${TOTAL}`;
+    prevBtn.disabled = current === 0;
+    nextBtn.disabled = current === TOTAL - 1;
+    // 도트 업데이트
+    document.querySelectorAll('.dot').forEach((d, i) => {
+      d.classList.toggle('active', i === current);
+    });
+    // 애니메이션
+    requestAnimationFrame(() => {
+      document.getElementById('slide-' + (current + 1)).classList.add('active');
+    });
+  }
+
+  function navigate(dir) { goTo(current + dir); }
+
+  // 키보드 제어
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') navigate(1);
+    if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   navigate(-1);
+  });
+
+  // 초기화
+  goTo(0);
+</script>
+</body>
+</html>
